@@ -1,0 +1,21 @@
+=== COMPILACION LEAN 4.36.0 + MATHLIB (EN SERIE, -j 1, LEAN_NUM_THREADS=1) ===
+FECHA: 2026-12-26 19:35:11
+--- Teorema43SumaValoracionesPrimosDesiguales.lean ---
+'CuadradosMagicos3x3.suma_valoraciones_primos_desiguales' depends on axioms: [propext, Classical.choice, Quot.sound]
+EXIT_CODE_1: 0
+--- Teorema43SumaValoracionesPrimosDesigualesVerificado.lean ---
+'CuadradosMagicos3x3.suma_valoraciones_primos_desiguales' depends on axioms: [propext, Classical.choice, Quot.sound]
+'MILO.Teorema43Verificado.equivalencia_y_parametrizacion_exacta_43' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'MILO.Teorema43Verificado.obstruccion_umbral_y_puente_choque_42_43' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'MILO.Teorema43Verificado.puente_multiplicativo_2adico_43' depends on axioms: [propext, Classical.choice, Quot.sound]
+'MILO.Teorema43Verificado.acoplamiento_paridad_y_simetria_dual_43' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'MILO.Teorema43Verificado.necesidad_hipotesis_y_testigos_43' depends on axioms: [propext, Classical.choice, Quot.sound]
+'MILO.Teorema43Verificado.teorema_43_maestro' depends on axioms: [propext, Classical.choice, Quot.sound]
+EXIT_CODE_2: 0
+LEAN_ACTIVOS: 0

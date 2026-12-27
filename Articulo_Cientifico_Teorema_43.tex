@@ -1,0 +1,180 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern,amsmath,amssymb,url}
+
+\setlength{\hoffset}{0cm}
+\setlength{\voffset}{0cm}
+\setlength{\oddsidemargin}{-0.04cm}
+\setlength{\evensidemargin}{-0.04cm}
+\setlength{\textwidth}{16cm}
+\setlength{\topmargin}{-0.04cm}
+\setlength{\headheight}{0cm}
+\setlength{\headsep}{0cm}
+\setlength{\textheight}{24.7cm}
+\setlength{\footskip}{1cm}
+\setlength{\emergencystretch}{3em}
+\def\UrlBreaks{\do\/\do\_\do\.\do\-}
+
+\newcounter{tablacnt}
+\newcommand{\tablacaption}[1]{\stepcounter{tablacnt}\par\medskip\noindent\textbf{Tabla \thetablacnt:} #1\par\medskip}
+
+\begin{document}
+
+\begin{center}
+{\LARGE \textbf{Ley de conservación $2$-ádica y balance de valoraciones en ejes mixtos para primos desiguales}}\\[0.35em]
+{\large Teorema \#43 del Índice Maestro de MILO (\path{suma_valoraciones_primos_desiguales})}\\[0.55em]
+{\normalsize Guillermo Antonio Rojas Avilés}\\
+{\small MILO, Honda, Tolima, Colombia \;|\; \url{https://cuadradosmagicos3x3.com/}}\\
+{\small 26 de diciembre de 2026}
+\end{center}
+
+\begin{abstract}
+En el núcleo fundacional $N_1$--$N_2$ de MILO (\path{FORMAL/EjesMixtos.lean}, líneas 37--39), el Teorema~\#43 (\path{suma_valoraciones_primos_desiguales}) establece la ley de conservación $2$-ádica que acopla las valoraciones de los ejes mixtos en un centro biprimo con primos desiguales módulo~$8$ ($p \equiv 1 \pmod 8$, $q \equiv 5 \pmod 8$): si cinco exponentes naturales $(\alpha, \beta, \gamma, a_k, b_k)$ satisfacen $3 + \beta = 2 + \gamma + a_k$ y $2 + \gamma + \alpha = 3 + b_k$, entonces la valoración intermedia $\gamma$ se cancela exactamente en la suma, dando $\alpha + \beta = a_k + b_k$ junto con el balance desplazado $\beta + 1 = \gamma + a_k$. El presente trabajo desarrolla la estructura algebraica completa de este sistema y certifica formalmente en Lean~4.36.0 + Mathlib cinco motores estructurales: equivalencia lógica exacta y dualidad entera de desplazamientos $(\alpha - b_k) + (\beta - a_k) = 0$; obstrucción de umbral que enlaza directamente con el Teorema~\#42 ($\gamma \ge 2 \implies \beta \ge 1 \land b_k \ge 1$, excluyendo $\beta = 0$) junto con la rigidez en $\gamma = 1$; puente multiplicativo exacto en potencias de~$2$ mediante la inyectividad formal de $n \mapsto 2^n$; acoplamiento de paridad y ley exacta de diferencias en $\mathbb{Z}$; y necesidad constructiva de ambas hipótesis mediante testigos mínimos, todo corroborado independientemente en SymPy~1.14.0 sobre $825$ tuplas válidas.
+\end{abstract}
+
+\noindent\textbf{Palabras clave:} cuadrado mágico de cuadrados $3 \times 3$, nivel $N_2$, ejes mixtos, valoraciones $2$-ádicas, ley de conservación, verificación formal en Lean~4.
+
+\section{Introducción y alcance del resultado}
+
+El problema abierto del cuadrado mágico $3 \times 3$ de nueve cuadrados perfectos estrictamente positivos ($+z^2 > 0$, $z \in \mathbb{Z}_{>0}$, nueve entradas distintas y primitivas con las ocho sumas mágicas iguales a $3 E^2$) constituye uno de los desafíos diofánticos clásicos desde el siglo~XVIII~\cite{bremner1999,cain2019,romeyamagishi2021,auelsinger2024}. En el proyecto MILO, los niveles $N_1$ (un primo $p \equiv 1 \pmod 4$) y $N_2$ (dos primos distintos $p, q \equiv 1 \pmod 4$) fueron cerrados formalmente antes de abordar el Nivel~3 ($N_3$, centros triprimos).
+
+Dentro del cierre del Nivel~2 ($N_2$), el archivo base \path{FORMAL/EjesMixtos.lean} analiza la configuración de \emph{ejes mixtos} para dos primos con distinto residuo módulo~$8$, a saber $p \equiv 1 \pmod 8$ y $q \equiv 5 \pmod 8$. Al comparar las valoraciones $2$-ádicas $v_2$ de las magnitudes derivadas de los dos ejes (donde el factor $2|IS|$ y el factor $|3IS \pm RJ|$ introducen los desplazamientos constantes $2$ y $3$ en $v_2$), emergen dos ecuaciones lineales acopladas sobre $\mathbb{N}$ entre las valoraciones $(\alpha, \beta, \gamma, a_k, b_k)$:
+\begin{equation}\label{eq:val2}
+  3 + \beta = 2 + \gamma + a_k, \qquad 2 + \gamma + \alpha = 3 + b_k.
+\end{equation}
+El Teorema~\#43 (\path{suma_valoraciones_primos_desiguales}, líneas 37--39 de \path{FORMAL/EjesMixtos.lean}) extrae de~\eqref{eq:val2} la ley de conservación invariante respecto de $\gamma$ y el balance desplazado:
+
+\begin{quote}
+\textbf{Teorema \#43 (\path{suma_valoraciones_primos_desiguales}).} \emph{Para cualesquiera números naturales $\alpha, \beta, \gamma, a_k, b_k \in \mathbb{N}$ que satisfagan $3 + \beta = 2 + \gamma + a_k$ y $2 + \gamma + \alpha = 3 + b_k$, se cumple:}
+\[
+  \alpha + \beta = a_k + b_k \;\land\; \beta + 1 = \gamma + a_k.
+\]
+\end{quote}
+
+\medskip
+\noindent\textbf{Delimitación honesta del alcance.} Este artículo certifica incondicionalmente el Teorema~\#43 (\path{suma_valoraciones_primos_desiguales}) y sus cinco motores estructurales sobre $\mathbb{N}$ y $\mathbb{Z}$, incluyendo la equivalencia con el sistema~\eqref{eq:val2}, la obstrucción de umbral $\gamma \ge 2 \implies \beta \ge 1$ que conecta con el Teorema~\#42, el puente multiplicativo en potencias de~$2$, el acoplamiento de paridad y la necesidad de ambas hipótesis. Es una pieza estructural del análisis de ejes mixtos en $N_2$; no cierra por sí sola globalmente el Nivel~3 ($N_3$) ni resuelve el problema $9/9$ estrictamente positivo para centros con $\omega(E) \ge 4$.
+
+\section{Estructura algebraica del sistema $2$-ádico y ley de conservación}
+
+El rasgo estructural decisivo del sistema~\eqref{eq:val2} es que la valoración compartida $\gamma$ aparece con signo opuesto respecto de las dos parejas $(\beta, a_k)$ y $(\alpha, b_k)$: en la primera ecuación se suma a $a_k$ en el miembro derecho, mientras que en la segunda se suma a $\alpha$ en el miembro izquierdo. Al sumar miembro a miembro ambas igualdades en $\mathbb{N}$,
+\[
+  (3 + \beta) + (2 + \gamma + \alpha) = (2 + \gamma + a_k) + (3 + b_k),
+\]
+el término constante $5 = 3 + 2$ y la valoración intermedia $\gamma$ aparecen idénticamente en ambos lados y se cancelan por ley cancelativa aditiva, produciendo la \emph{ley de conservación $\gamma$-invariante}:
+\begin{equation}\label{eq:cons}
+  \alpha + \beta = a_k + b_k.
+\end{equation}
+De manera complementaria, restando $2$ en cada ecuación de~\eqref{eq:val2} se obtienen los dos balances desplazados duales:
+\begin{equation}\label{eq:duales}
+  \beta + 1 = \gamma + a_k, \qquad \alpha + \gamma = b_k + 1.
+\end{equation}
+Pasando al anillo de enteros $\mathbb{Z}$, el sistema~\eqref{eq:duales} revela una antisimetría exacta de desplazamientos respecto del valor crítico $\gamma = 1$:
+\[
+  \beta - a_k = \gamma - 1, \qquad \alpha - b_k = 1 - \gamma = -(\beta - a_k),
+\]
+de donde $(\alpha - b_k) + (\beta - a_k) = 0$. En particular, los parámetros libres $(\gamma, a_k, b_k)$ determinan de modo único las valoraciones $(\alpha, \beta)$ mediante la parametrización entera
+\[
+  \alpha = b_k - \gamma + 1, \qquad \beta = a_k + \gamma - 1,
+\]
+sujeta a la región de admisibilidad natural $\alpha \ge 0$ y $\beta \ge 0$, esto es, $\gamma \le b_k + 1$ y $1 \le a_k + \gamma$.
+
+\begin{center}
+{\footnotesize\setlength{\tabcolsep}{4.5pt}
+\begin{tabular}{|r|r|r|r|r|c|l|}
+\hline
+$\gamma$ & $a_k$ & $b_k$ & $\alpha = b_k - \gamma + 1$ & $\beta = a_k + \gamma - 1$ & $\alpha + \beta = a_k + b_k$ & Régimen estructural \\
+\hline
+$0$ & $1$ & $0$ & $1$ & $0$ & $1$ & Frontera $\gamma = 0$, $\beta = 0$ \\
+$1$ & $0$ & $0$ & $0$ & $0$ & $0$ & Punto crítico $\gamma = 1$ ($\alpha = b_k, \beta = a_k$) \\
+$1$ & $2$ & $3$ & $3$ & $2$ & $5$ & Rigidez $\gamma = 1$ ($\alpha = 3, \beta = 2$) \\
+$2$ & $0$ & $1$ & $0$ & $1$ & $1$ & Umbral $\gamma = 2$ (fuerza $\beta \ge 1, b_k \ge 1$) \\
+$2$ & $1$ & $2$ & $1$ & $2$ & $3$ & Testigo interior $\gamma = 2$ (Motor 5) \\
+$3$ & $1$ & $4$ & $2$ & $3$ & $5$ & Régimen alto $\gamma \ge 2$ ($\beta - a_k = 2$) \\
+\hline
+\end{tabular}
+}
+\tablacaption{Instancias exactas de la parametrización de~\eqref{eq:val2} verificadas en SymPy~1.14.0.}
+\end{center}
+
+\section{Conexión con el choque $2$-ádico (\#42), potencias de $2$ y paridad}
+
+En \path{FORMAL/EjesMixtos.lean}, el Teorema~\#43 aparece inmediatamente después del Teorema~\#42 (\path{choque_2_adico_primos_desiguales_b_impar}), el cual excluye la combinación $\gamma \ge 2$ junto con $3 = 2 + \gamma + a_k$ (correspondiente al caso de exponente $b$ impar, donde $\beta = 0$). El Motor~2 (\path{obstruccion_umbral_y_puente_choque_42_43}) explica esta obstrucción como consecuencia directa de~\eqref{eq:duales}:
+\begin{itemize}
+  \item Si $\gamma \ge 2$, de $\beta + 1 = \gamma + a_k \ge 2 + 0 = 2$ se sigue inmediatamente $\beta \ge 1$ (y por tanto $\beta \neq 0$), mientras que de $b_k + 1 = \alpha + \gamma \ge 0 + 2 = 2$ se deduce simultáneamente $b_k \ge 1$.
+  \item De modo universal para cualquier solución en $\mathbb{N}$, rigen las cuatro cotas $\gamma \le \beta + 1$, $a_k \le \beta + 1$, $\alpha \le b_k + 1$ y $\gamma \le b_k + 1$.
+  \item En el punto crítico $\gamma = 1$ se obtiene la equivalencia rígida $\gamma = 1 \iff (\alpha = b_k \land \beta = a_k)$.
+\end{itemize}
+
+A nivel multiplicativo en $\mathbb{N}$, las valoraciones $2$-ádicas codifican igualdades exactas de factores potencia de $2$:
+\[
+  2^{3 + \beta} = 2^{2 + \gamma + a_k} \;\land\; 2^{2 + \gamma + \alpha} = 2^{3 + b_k}.
+\]
+Dado que la función exponencial $n \mapsto 2^n$ es estrictamente creciente y por tanto inyectiva sobre $\mathbb{N}$ (lema interno \path{pow2_inj} demostrado por inducción elemental en Lean~4 sin dependencias externas), el Motor~3 (\path{puente_multiplicativo_2adico_43}) levanta la equivalencia aditiva a la equivalencia multiplicativa exacta $2^{\alpha + \beta} = 2^{a_k + b_k} \land 2^{\beta + 1} = 2^{\gamma + a_k}$, junto con $2^{\alpha + \gamma} = 2^{b_k + 1}$.
+
+Finalmente, restando las dos identidades de~\eqref{eq:duales} en $\mathbb{Z}$ se obtiene la ley exacta de diferencia
+\[
+  \alpha - \beta = (b_k - a_k) + 2 - 2\gamma = (b_k - a_k) + 2(1 - \gamma),
+\]
+que garantiza tanto la conservación de paridad de la suma $(\alpha + \beta) \bmod 2 = (a_k + b_k) \bmod 2$ como la congruencia de diferencias $\alpha - \beta \equiv b_k - a_k \pmod 2$ (Motor~4, \path{acoplamiento_paridad_y_simetria_dual_43}).
+
+\section{Motores estructurales certificados y necesidad de hipótesis}
+
+El objetivo Lake \path{Teorema43SumaValoracionesPrimosDesigualesVerificado.lean} importa el extracto puro \path{Teorema43SumaValoracionesPrimosDesiguales.lean} y certifica cinco motores estructurales más el Teorema Maestro:
+
+\begin{enumerate}
+  \item \textbf{Motor 1 (\path{equivalencia_y_parametrizacion_exacta_43}):} Equivalencia bidireccional entre~\eqref{eq:val2} y $(\alpha + \beta = a_k + b_k \land \beta + 1 = \gamma + a_k)$, identidad dual $\alpha + \gamma = b_k + 1$ y desplazamientos enteros $(\alpha - b_k) + (\beta - a_k) = 0$ y $\beta - a_k = \gamma - 1$.
+  \item \textbf{Motor 2 (\path{obstruccion_umbral_y_puente_choque_42_43}):} Puente de umbral con el Teorema~\#42 ($\gamma \ge 2 \implies \beta \ge 1 \land b_k \ge 1 \land \beta \neq 0$), cuatro cotas universales y rigidez $\gamma = 1 \iff (\alpha = b_k \land \beta = a_k)$.
+  \item \textbf{Motor 3 (\path{puente_multiplicativo_2adico_43}):} Equivalencia multiplicativa en potencias de $2$ mediante \path{pow2_inj}.
+  \item \textbf{Motor 4 (\path{acoplamiento_paridad_y_simetria_dual_43}):} Conservación de paridad de la suma y diferencia entera $\alpha - \beta = b_k - a_k + 2(1 - \gamma)$.
+  \item \textbf{Motor 5 (\path{necesidad_hipotesis_y_testigos_43}):} Necesidad constructiva de ambas hipótesis \path{hp} y \path{hq} más testigo de realizabilidad (Tabla~2).
+\end{enumerate}
+
+\begin{center}
+{\footnotesize\setlength{\tabcolsep}{4pt}
+\begin{tabular}{|l|c|c|c|c|l|}
+\hline
+Caso evaluado & $(\alpha, \beta, \gamma, a_k, b_k)$ & \path{hp} & \path{hq} & $\alpha + \beta$ vs $a_k + b_k$ & Conclusión \\
+\hline
+Sin hipótesis \path{hp} & $(0, 0, 1, 5, 0)$ & Falsa ($3 \neq 8$) & Verd. ($3 = 3$) & $0 \neq 5$ & \path{hp} es necesaria \\
+Sin hipótesis \path{hq} & $(0, 1, 1, 1, 5)$ & Verd. ($4 = 4$) & Falsa ($3 \neq 8$) & $1 \neq 6$ & \path{hq} es necesaria \\
+Realizabilidad ($\gamma \ge 2$) & $(1, 2, 2, 1, 2)$ & Verd. ($5 = 5$) & Verd. ($5 = 5$) & $3 = 3$ & Sistema consistente \\
+\hline
+\end{tabular}
+}
+\tablacaption{Testigos constructivos de necesidad de hipótesis y realizabilidad certificados en el Motor~5.}
+\end{center}
+
+\section{Verificación formal en Lean 4.36.0 + Mathlib}
+
+La compilación formal se ejecutó en serie (\path{LEAN_NUM_THREADS=1}, \path{-j 1}, \path{LEAN_ACTIVOS: 0}) con Lean~4.36.0, obteniendo \path{EXIT_CODE_1 = 0} y \path{EXIT_CODE_2 = 0}, con $0$ errores, $0$ advertencias, $0$ \path{sorry}, $0$ \path{sorryAx}, sin \path{native_decide} y exclusivamente axiomas estándar. La verificación simbólica independiente en SymPy~1.14.0 (\path{PRUEBAS/verificar_teorema_43_sympy.py}) arrojó \path{ALL_OK} sobre las identidades simbólicas y sobre las $825$ tuplas no negativas con $0 \le \gamma, a_k, b_k \le 10$.
+
+\begin{center}
+{\footnotesize\setlength{\tabcolsep}{3.5pt}
+\begin{tabular}{|p{5.2cm}|p{5.2cm}|p{4.4cm}|}
+\hline
+Declaración en Lean 4 & Contenido matemático certificado & Axiomas (\path{#print axioms}) \\
+\hline
+\path{suma_valoraciones_primos_desiguales} & Teorema~\#43: conservación $\alpha + \beta = a_k + b_k$ y $\beta + 1 = \gamma + a_k$ & \path{[propext, Classical.choice, Quot.sound]} \\
+\path{equivalencia_y_parametrizacion_exacta_43} & Equivalencia exacta y dualidad entera de desplazamientos & \path{[propext, Classical.choice, Quot.sound]} \\
+\path{obstruccion_umbral_y_puente_choque_42_43} & Umbral $\gamma \ge 2 \implies \beta, b_k \ge 1$, cotas y rigidez $\gamma = 1$ & \path{[propext, Classical.choice, Quot.sound]} \\
+\path{puente_multiplicativo_2adico_43} & Equivalencia multiplicativa en potencias de $2$ (\path{pow2_inj}) & \path{[propext, Classical.choice, Quot.sound]} \\
+\path{acoplamiento_paridad_y_simetria_dual_43} & Paridad de suma y ley exacta $\alpha - \beta = b_k - a_k + 2(1 - \gamma)$ & \path{[propext, Classical.choice, Quot.sound]} \\
+\path{necesidad_hipotesis_y_testigos_43} & Contraejemplos mínimos y testigo de realizabilidad & \path{[propext, Classical.choice, Quot.sound]} \\
+\path{teorema_43_maestro} & Teorema Maestro unificado del paquete \#43 & \path{[propext, Classical.choice, Quot.sound]} \\
+\hline
+\end{tabular}
+}
+\tablacaption{Correspondencia entre las declaraciones verificadas en Lean~4.36.0 y sus axiomas.}
+\end{center}
+
+\begin{thebibliography}{9}
+\bibitem{bremner1999} A. Bremner, \emph{On squares of squares}, Acta Arithmetica \textbf{88} (1999), 289--297.
+\bibitem{cain2019} T. Cain, \emph{Magic squares of squares}, notas técnicas y congruencias para cuadrados mágicos $3 \times 3$, 2019.
+\bibitem{romeyamagishi2021} N. Rome y S. Yamagishi, \emph{On the existence of a magic square of squares}, 2021.
+\bibitem{auelsinger2024} A. Auel y M. Singer, \emph{Rational points on varieties of magic squares of squares}, 2024.
+\bibitem{milo_fuente} G. A. Rojas Avilés (MILO), \path{FORMAL/EjesMixtos.lean}, líneas 37--39 (Sección $N_1$--$N_2$ / Base, Teorema~\#43 \path{suma_valoraciones_primos_desiguales}), Honda, Tolima, Colombia, 2026.
+\bibitem{milo_demo} G. A. Rojas Avilés (MILO), \emph{Demostración completa del Teorema \#43 (\path{suma_valoraciones_primos_desiguales})}, documento adjunto \path{Demostracion_Completa_Teorema_43.pdf}, 2026.
+\end{thebibliography}
+
+\end{document}

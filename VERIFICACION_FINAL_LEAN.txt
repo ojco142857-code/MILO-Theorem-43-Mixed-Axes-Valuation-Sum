@@ -1,0 +1,72 @@
+================================================================================
+VERIFICACION FINAL EN LEAN 4.36.0 + MATHLIB Y SYMPY 1.14.0
+Teorema #43 de MILO (suma_valoraciones_primos_desiguales)
+================================================================================
+
+Fecha local (Honda, Tolima, Colombia): 2026-12-26 19:35:11
+Paquete: 107_Teorema_43_Suma_Valoraciones_Primos_Desiguales
+Fuente oficial en MILO: FORMAL/EjesMixtos.lean (lineas 37-39)
+Seccion: N1--N2 / Base (ejes mixtos para primos desiguales p = 1 mod 8, q = 5 mod 8)
+Entorno: Lean 4.36.0 (v4.36.0) + Mathlib, compilacion en serie
+Configuracion de recursos: LEAN_NUM_THREADS=1, -j 1, LEAN_ACTIVOS: 0
+
+--------------------------------------------------------------------------------
+1. COMPILACION FORMAL EN LEAN 4.36.0 + MATHLIB
+--------------------------------------------------------------------------------
+Archivo 1 (extracto puro): Teorema43SumaValoracionesPrimosDesiguales.lean
+  EXIT_CODE_1: 0
+  Axiomas (#print axioms):
+    - CuadradosMagicos3x3.suma_valoraciones_primos_desiguales:
+      [propext, Classical.choice, Quot.sound]
+
+Archivo 2 (objetivo Lake verificado): Teorema43SumaValoracionesPrimosDesigualesVerificado.lean
+  EXIT_CODE_2: 0
+  Axiomas (#print axioms):
+    - CuadradosMagicos3x3.suma_valoraciones_primos_desiguales:
+      [propext, Classical.choice, Quot.sound]
+    - MILO.Teorema43Verificado.equivalencia_y_parametrizacion_exacta_43:
+      [propext, Classical.choice, Quot.sound]
+    - MILO.Teorema43Verificado.obstruccion_umbral_y_puente_choque_42_43:
+      [propext, Classical.choice, Quot.sound]
+    - MILO.Teorema43Verificado.puente_multiplicativo_2adico_43:
+      [propext, Classical.choice, Quot.sound]
+    - MILO.Teorema43Verificado.acoplamiento_paridad_y_simetria_dual_43:
+      [propext, Classical.choice, Quot.sound]
+    - MILO.Teorema43Verificado.necesidad_hipotesis_y_testigos_43:
+      [propext, Classical.choice, Quot.sound]
+    - MILO.Teorema43Verificado.teorema_43_maestro:
+      [propext, Classical.choice, Quot.sound]
+
+Auditoria de limpieza formal:
+  - Errores de compilacion: 0
+  - Advertencias: 0
+  - sorry: 0
+  - sorryAx: 0
+  - native_decide: 0
+  - Axiomas no estandar: 0
+  - Procesos Lean activos al finalizar: LEAN_ACTIVOS: 0
+
+--------------------------------------------------------------------------------
+2. VERIFICACION SIMBOLICA INDEPENDIENTE EN SYMPY 1.14.0
+--------------------------------------------------------------------------------
+Script: PRUEBAS/verificar_teorema_43_sympy.py
+Resultado: ALL_OK (825 tuplas no negativas verificadas exhaustivamente)
+Comprobaciones verificadas en aritmetica exacta:
+  - Solucion parametrica exacta: alpha = bk - gamma + 1, beta = ak + gamma - 1.
+  - Ley de conservacion independiente de gamma: alpha + beta = ak + bk,
+    balance desplazado beta + 1 = gamma + ak, dual alpha + gamma = bk + 1.
+  - Obstruccion de umbral (puente con Teorema #42): gamma >= 2 -> beta >= 1,
+    bk >= 1 y beta != 0; rigidez en el punto critico gamma = 1 <-> alpha = bk y beta = ak.
+  - Puente multiplicativo 2-adico en potencias de 2 y acoplamiento de paridad.
+  - Testigos constructivos de necesidad: (0, 0, 1, 5, 0) y (0, 1, 1, 1, 5),
+    y testigo de realizabilidad (1, 2, 2, 1, 2).
+
+--------------------------------------------------------------------------------
+3. ALCANCE HONESTO
+--------------------------------------------------------------------------------
+Certifica incondicionalmente el Teorema #43 (suma_valoraciones_primos_desiguales),
+sus cinco motores estructurales y el Teorema Maestro del paquete sobre Nat e Int.
+Es una pieza estructural del cierre de ejes mixtos en Nivel 2 (N2); no cierra
+por si sola globalmente Nivel 3 (N3) ni el problema 9/9 estrictamente positivo
+para omega(E) >= 4.
+================================================================================

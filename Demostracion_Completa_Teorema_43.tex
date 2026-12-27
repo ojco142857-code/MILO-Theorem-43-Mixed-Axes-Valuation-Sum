@@ -1,0 +1,247 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern,amsmath,amssymb,url}
+
+\setlength{\hoffset}{0cm}
+\setlength{\voffset}{0cm}
+\setlength{\oddsidemargin}{-0.04cm}
+\setlength{\evensidemargin}{-0.04cm}
+\setlength{\textwidth}{16cm}
+\setlength{\topmargin}{-0.04cm}
+\setlength{\headheight}{0cm}
+\setlength{\headsep}{0cm}
+\setlength{\textheight}{24.7cm}
+\setlength{\footskip}{1cm}
+\setlength{\emergencystretch}{3em}
+\def\UrlBreaks{\do\/\do\_\do\.\do\-}
+
+\newcounter{tablacnt}
+\newcommand{\tablacaption}[1]{\stepcounter{tablacnt}\par\medskip\noindent\textbf{Tabla \thetablacnt:} #1\par\medskip}
+
+\begin{document}
+
+\begin{center}
+{\LARGE \textbf{Demostración completa del Teorema \#43 (\path{suma_valoraciones_primos_desiguales}): balance $2$-ádico en ejes mixtos}}\\[0.4em]
+{\large Verificación paso a paso en aritmética exacta, SymPy~1.14.0 y Lean~4.36.0 + Mathlib}\\[0.55em]
+{\normalsize Guillermo Antonio Rojas Avilés}\\
+{\small MILO, Honda, Tolima, Colombia \;|\; \url{https://cuadradosmagicos3x3.com/}}\\
+{\small 26 de diciembre de 2026}
+\end{center}
+
+\section{Introducción y alcance del resultado}
+
+Este documento presenta la demostración completa, paso a paso y sin omisiones del \textbf{Teorema~\#43} del Índice Maestro de MILO (\path{CuadradosMagicos3x3.suma_valoraciones_primos_desiguales}, procedente de \path{FORMAL/EjesMixtos.lean}, Sección~$N_1$--$N_2$ / Base, líneas 37--39). Además, se demuestran los cinco motores estructurales certificados en el objetivo Lake del paquete (\path{Teorema43SumaValoracionesPrimosDesigualesVerificado.lean}).
+
+En el programa MILO sobre el cuadrado mágico $3 \times 3$ de nueve cuadrados perfectos estrictamente positivos ($+z^2 > 0$, $z \in \mathbb{Z}_{>0}$, nueve entradas distintas y primitivas con las ocho sumas mágicas iguales a $3 E^2$), el bloque de ejes mixtos en Nivel~2 ($N_2$) estudia centros biprimos con primos desiguales módulo~$8$ ($p \equiv 1 \pmod 8$, $q \equiv 5 \pmod 8$). El balance de valoraciones $2$-ádicas entre los dos ejes produce el sistema sobre $\mathbb{N}$:
+\begin{equation}\label{eq:sis43}
+  3 + \beta = 2 + \gamma + a_k, \qquad 2 + \gamma + \alpha = 3 + b_k.
+\end{equation}
+
+\noindent\textbf{Enunciado completo del Teorema \#43 (\path{suma_valoraciones_primos_desiguales}).}
+\emph{Sean $\alpha, \beta, \gamma, a_k, b_k \in \mathbb{N}$ tales que $3 + \beta = 2 + \gamma + a_k$ y $2 + \gamma + \alpha = 3 + b_k$. Entonces:}
+\[
+  \alpha + \beta = a_k + b_k \;\land\; \beta + 1 = \gamma + a_k.
+\]
+
+\medskip
+\noindent\textbf{Motores estructurales demostrados en este documento:}
+\begin{enumerate}
+  \item \emph{Motor 1 (\path{equivalencia_y_parametrizacion_exacta_43}):} equivalencia lógica exacta con~\eqref{eq:sis43}, identidad dual $\alpha + \gamma = b_k + 1$ y antisimetría entera $(\alpha - b_k) + (\beta - a_k) = 0$.
+  \item \emph{Motor 2 (\path{obstruccion_umbral_y_puente_choque_42_43}):} obstrucción de umbral $\gamma \ge 2 \implies \beta \ge 1 \land b_k \ge 1 \land \beta \neq 0$ (puente directo con el Teorema~\#42), cuatro cotas universales y rigidez en $\gamma = 1$.
+  \item \emph{Motor 3 (\path{puente_multiplicativo_2adico_43}):} levantamiento multiplicativo exacto a potencias de $2$ mediante la inyectividad elemental \path{pow2_inj}.
+  \item \emph{Motor 4 (\path{acoplamiento_paridad_y_simetria_dual_43}):} conservación de paridad de la suma y ley exacta de diferencia $\alpha - \beta = b_k - a_k + 2 - 2\gamma$ en $\mathbb{Z}$.
+  \item \emph{Motor 5 (\path{necesidad_hipotesis_y_testigos_43}):} contraejemplos mínimos que prueban la necesidad de \path{hp} y \path{hq}, junto con un testigo explícito de realizabilidad en $\gamma = 2$.
+\end{enumerate}
+
+\medskip
+\noindent\textbf{Delimitación honesta del alcance.} Esta demostración cierra incondicionalmente el Teorema~\#43 y sus cinco motores sobre $\mathbb{N}$ y $\mathbb{Z}$ dentro del bloque de ejes mixtos de $N_2$. No cierra por sí sola globalmente el Nivel~3 ($N_3$) ni resuelve el problema $9/9$ estrictamente positivo para centros con $\omega(E) \ge 4$.
+
+\section{Paso 1: Demostración directa del Teorema \#43 y equivalencia (Motor 1)}
+
+Partimos de las dos hipótesis en $\mathbb{N}$:
+\begin{align}
+  3 + \beta &= 2 + \gamma + a_k, \label{eq:hp} \\
+  2 + \gamma + \alpha &= 3 + b_k. \label{eq:hq}
+\end{align}
+
+\noindent\textbf{1.1. Deducción del balance desplazado $\beta + 1 = \gamma + a_k$.}
+Reescribiendo $3 + \beta = 2 + (\beta + 1)$ en~\eqref{eq:hp}, obtenemos
+\[
+  2 + (\beta + 1) = 2 + (\gamma + a_k).
+\]
+Por la ley cancelativa de la adición en $\mathbb{N}$ ($2 + u = 2 + v \implies u = v$), concluimos inmediatamente
+\begin{equation}\label{eq:bal}
+  \beta + 1 = \gamma + a_k.
+\end{equation}
+
+\noindent\textbf{1.2. Deducción de la ley de conservación $\alpha + \beta = a_k + b_k$.}
+Sumando miembro a miembro~\eqref{eq:hp} y~\eqref{eq:hq} en $\mathbb{N}$,
+\[
+  (3 + \beta) + (2 + \gamma + \alpha) = (2 + \gamma + a_k) + (3 + b_k).
+\]
+Reagrupando por asociatividad y conmutatividad de la suma en $\mathbb{N}$,
+\[
+  (5 + \gamma) + (\alpha + \beta) = (5 + \gamma) + (a_k + b_k).
+\]
+Cancelando el término común $5 + \gamma$ a la izquierda en ambos miembros se obtiene la ley de conservación invariante respecto de $\gamma$:
+\begin{equation}\label{eq:sum}
+  \alpha + \beta = a_k + b_k.
+\end{equation}
+Con~\eqref{eq:sum} y~\eqref{eq:bal} queda demostrado el Teorema~\#43 (\path{suma_valoraciones_primos_desiguales}).
+
+\noindent\textbf{1.3. Recíproco, balance dual y antisimetría entera.}
+Recíprocamente, supongamos~\eqref{eq:sum} y~\eqref{eq:bal}. Sumando $2$ a ambos lados de~\eqref{eq:bal} recuperamos $3 + \beta = 2 + \gamma + a_k$, es decir~\eqref{eq:hp}. Por otra parte, sumando~\eqref{eq:sum} y $\gamma$ y sustituyendo $\gamma + a_k = \beta + 1$ por~\eqref{eq:bal}:
+\[
+  \beta + (2 + \gamma + \alpha) = 2 + \gamma + (\alpha + \beta) = 2 + (\gamma + a_k) + b_k = 2 + (\beta + 1) + b_k = \beta + (3 + b_k).
+\]
+Cancelando $\beta$ se recupera exactamente~\eqref{eq:hq}, completando la equivalencia lógica. Además, cancelando $2$ en~\eqref{eq:hq} se obtiene el balance dual $\alpha + \gamma = b_k + 1$. En $\mathbb{Z}$, esto equivale a $\beta - a_k = \gamma - 1$ y $\alpha - b_k = 1 - \gamma$, por lo que
+\[
+  (\alpha - b_k) + (\beta - a_k) = (1 - \gamma) + (\gamma - 1) = 0,
+\]
+demostrando completamente el Motor~1 (\path{equivalencia_y_parametrizacion_exacta_43}).
+
+\section{Paso 2: Obstrucción de umbral, cotas universales y rigidez (Motor 2)}
+
+A partir de los balances duales $\beta + 1 = \gamma + a_k$ y $\alpha + \gamma = b_k + 1$ sobre $\mathbb{N}$ (donde todas las variables son no negativas, $\alpha, \beta, \gamma, a_k, b_k \ge 0$), deducimos tres consecuencias estructurales:
+
+\begin{enumerate}
+  \item \textbf{Cotas universales:} Como $a_k \ge 0$ y $\gamma \ge 0$, la igualdad $\beta + 1 = \gamma + a_k$ implica directamente $\gamma \le \beta + 1$ y $a_k \le \beta + 1$. Análogamente, como $\alpha \ge 0$ y $\gamma \ge 0$, la igualdad $\alpha + \gamma = b_k + 1$ implica $\alpha \le b_k + 1$ y $\gamma \le b_k + 1$.
+  \item \textbf{Obstrucción de umbral para $\gamma \ge 2$ (puente con el Teorema~\#42):} Si $\gamma \ge 2$, entonces
+  \[
+    \beta + 1 = \gamma + a_k \ge 2 + 0 = 2 \implies \beta \ge 1 \implies \beta \neq 0,
+  \]
+  y simétricamente
+  \[
+    b_k + 1 = \alpha + \gamma \ge 0 + 2 = 2 \implies b_k \ge 1.
+  \]
+  En particular, cuando $\beta = 0$ (el caso de exponente $b$ impar del Teorema~\#42, donde la ecuación~\eqref{eq:hp} se reduce a $3 = 2 + \gamma + a_k$), la condición $\gamma \ge 2$ es inmediatamente imposible.
+  \item \textbf{Rigidez en el punto crítico $\gamma = 1$:} Si $\gamma = 1$, de $\beta + 1 = 1 + a_k$ y $\alpha + 1 = b_k + 1$ se obtiene $\beta = a_k$ y $\alpha = b_k$. Recíprocamente, si $\alpha = b_k$ y $\beta = a_k$, entonces $\beta + 1 = \gamma + \beta$, luego $\gamma = 1$.
+\end{enumerate}
+
+Esto demuestra íntegramente el Motor~2 (\path{obstruccion_umbral_y_puente_choque_42_43}).
+
+\section{Paso 3: Inyectividad de $n \mapsto 2^n$ y puente multiplicativo (Motor 3)}
+
+\noindent\textbf{Lema 1 (\path{pow2_inj}).} \emph{Para todos $m, n \in \mathbb{N}$, si $2^m = 2^n$ entonces $m = n$.}
+
+\medskip
+\noindent\emph{Demostración.} Procedemos por inducción estructural sobre el par $(m, n)$:
+\begin{itemize}
+  \item Si $m = 0$ y $n = 0$, la igualdad $0 = 0$ es trivial.
+  \item Si $m = 0$ y $n = n' + 1$, entonces $1 = 2^0 = 2^{n' + 1} = 2 \cdot 2^{n'} \ge 2 \cdot 1 = 2$, contradicción.
+  \item Si $m = m' + 1$ y $n = 0$, análogamente $2 \le 2 \cdot 2^{m'} = 2^{m' + 1} = 2^0 = 1$, contradicción.
+  \item Si $m = m' + 1$ y $n = n' + 1$, entonces $2 \cdot 2^{m'} = 2 \cdot 2^{n'}$, de donde $2^{m'} = 2^{n'}$; por hipótesis de inducción $m' = n'$, y en consecuencia $m' + 1 = n' + 1$. $\square$
+\end{itemize}
+
+Aplicando el Lema~1 a las igualdades de potencias de $2$:
+\begin{align*}
+  2^{3 + \beta} = 2^{2 + \gamma + a_k} \;\land\; 2^{2 + \gamma + \alpha} = 2^{3 + b_k}
+  &\iff (3 + \beta = 2 + \gamma + a_k \;\land\; 2 + \gamma + \alpha = 3 + b_k) \\
+  &\iff (\alpha + \beta = a_k + b_k \;\land\; \beta + 1 = \gamma + a_k) \\
+  &\iff 2^{\alpha + \beta} = 2^{a_k + b_k} \;\land\; 2^{\beta + 1} = 2^{\gamma + a_k},
+\end{align*}
+donde la segunda equivalencia es el Motor~1. Asimismo, de $\alpha + \gamma = b_k + 1$ se deduce directamente $2^{\alpha + \gamma} = 2^{b_k + 1}$. En la Tabla~1 se ilustran seis instancias concretas de este puente multiplicativo en potencias exactas de~$2$.
+
+\begin{center}
+{\footnotesize\setlength{\tabcolsep}{4.5pt}
+\begin{tabular}{|c|c|c|c|c|c|}
+\hline
+$(\alpha, \beta, \gamma, a_k, b_k)$ & $2^{3+\beta}$ & $2^{2+\gamma+a_k}$ & $2^{2+\gamma+\alpha}$ & $2^{3+b_k}$ & $2^{\alpha+\beta} = 2^{a_k+b_k}$ \\
+\hline
+$(1, 0, 0, 1, 0)$ & $8$ & $8$ & $8$ & $8$ & $2 = 2$ \\
+$(0, 0, 1, 0, 0)$ & $8$ & $8$ & $8$ & $8$ & $1 = 1$ \\
+$(3, 2, 1, 2, 3)$ & $32$ & $32$ & $64$ & $64$ & $32 = 32$ \\
+$(0, 1, 2, 0, 1)$ & $16$ & $16$ & $16$ & $16$ & $2 = 2$ \\
+$(1, 2, 2, 1, 2)$ & $32$ & $32$ & $32$ & $32$ & $8 = 8$ \\
+$(2, 3, 3, 1, 4)$ & $64$ & $64$ & $128$ & $128$ & $32 = 32$ \\
+\hline
+\end{tabular}
+}
+\tablacaption{Instancias exactas del puente multiplicativo $2$-ádico del Motor~3 en potencias de~$2$.}
+\end{center}
+
+Esto demuestra íntegramente el Motor~3 (\path{puente_multiplicativo_2adico_43}).
+
+\section{Paso 4: Acoplamiento de paridad y necesidad constructiva (Motores 4 y 5)}
+
+\noindent\textbf{Motor 4 (\path{acoplamiento_paridad_y_simetria_dual_43}).}
+De $\alpha + \beta = a_k + b_k$ se sigue de inmediato $(\alpha + \beta) \bmod 2 = (a_k + b_k) \bmod 2$. En $\mathbb{Z}$, restando las dos identidades $\beta = a_k + \gamma - 1$ y $\alpha = b_k - \gamma + 1$,
+\[
+  \alpha - \beta = (b_k - \gamma + 1) - (a_k + \gamma - 1) = (b_k - a_k) + 2 - 2\gamma,
+\]
+lo cual implica $(\alpha - \beta) - (b_k - a_k) = 2(1 - \gamma)$, certificando que la diferencia de valoraciones conserva siempre la misma paridad para todo $\gamma \in \mathbb{N}$.
+
+\medskip
+\noindent\textbf{Motor 5 (\path{necesidad_hipotesis_y_testigos_43}).}
+Comprobamos explícitamente los tres testigos del Motor~5:
+\begin{enumerate}
+  \item \emph{Necesidad de \path{hp}:} Para $(\alpha, \beta, \gamma, a_k, b_k) = (0, 0, 1, 5, 0)$ se cumple \path{hq}: $2 + 1 + 0 = 3 = 3 + 0$, pero falla la conclusión pues $\alpha + \beta = 0 \neq 5 = a_k + b_k$ y $\beta + 1 = 1 \neq 6 = \gamma + a_k$.
+  \item \emph{Necesidad de \path{hq}:} Para $(\alpha, \beta, \gamma, a_k, b_k) = (0, 1, 1, 1, 5)$ se cumple \path{hp}: $3 + 1 = 4 = 2 + 1 + 1$, pero falla la conclusión pues $\alpha + \beta = 1 \neq 6 = a_k + b_k$.
+  \item \emph{Realizabilidad en $\gamma \ge 2$:} Para $(\alpha, \beta, \gamma, a_k, b_k) = (1, 2, 2, 1, 2)$ se cumplen ambas ecuaciones ($3 + 2 = 5 = 2 + 2 + 1$ y $2 + 2 + 1 = 5 = 3 + 2$), la ley de conservación ($1 + 2 = 3 = 1 + 2$), el balance ($2 + 1 = 3 = 2 + 1$) y el régimen de umbral ($\gamma = 2 \ge 2$, $\beta = 2 \ge 1$, $b_k = 2 \ge 1$).
+\end{enumerate}
+
+\medskip
+\noindent\textbf{Recuento exacto sobre la malla finita $0 \le \gamma, a_k, b_k \le N$.}
+Para todo entero $N \ge 1$, las soluciones naturales $(\alpha, \beta) = (b_k - \gamma + 1, a_k + \gamma - 1) \in \mathbb{N}^2$ se particionan en tres regímenes disjuntos según $\gamma$:
+\begin{itemize}
+  \item \emph{Frontera $\gamma = 0$:} $\alpha = b_k + 1 \ge 1$ siempre ($N + 1$ valores de $b_k$) y $\beta = a_k - 1 \ge 0 \iff 1 \le a_k \le N$ ($N$ valores), dando exactamente $N(N + 1)$ tuplas.
+  \item \emph{Punto crítico $\gamma = 1$:} $\alpha = b_k \ge 0$ y $\beta = a_k \ge 0$ sin restricción, dando $(N + 1)^2$ tuplas.
+  \item \emph{Régimen de umbral $2 \le \gamma \le N$:} $\beta = a_k + \gamma - 1 \ge 1$ siempre ($N + 1$ valores de $a_k$) y $\alpha = b_k - \gamma + 1 \ge 0 \iff \gamma - 1 \le b_k \le N$ ($N + 2 - \gamma$ valores de $b_k$), lo que suma
+  \[
+    (N + 1) \sum_{\gamma = 2}^{N} (N + 2 - \gamma) = (N + 1) \frac{(N - 1)(N + 2)}{2}.
+  \]
+\end{itemize}
+Sumando los tres regímenes se obtiene la fórmula cerrada exacta
+\[
+  T(N) = N(N + 1) + (N + 1)^2 + \frac{(N + 1)(N - 1)(N + 2)}{2} = \frac{(N + 1)(N^2 + 5N)}{2}.
+\]
+Para $N = 10$ resulta $T(10) = 110 + 121 + 594 = 825$, en coincidencia exacta con la verificación exhaustiva en SymPy~1.14.0 (\path{PRUEBAS/verificar_teorema_43_sympy.py}, Tabla~2).
+
+\begin{center}
+{\footnotesize\setlength{\tabcolsep}{4.5pt}
+\begin{tabular}{|l|r|r|r|}
+\hline
+Región evaluada ($0 \le \gamma, a_k, b_k \le 10$) & Tuplas válidas & Cumplen Motores 1--4 & Excepciones \\
+\hline
+Frontera $\gamma = 0$ ($N(N + 1)$) & $110$ & $110$ & $0$ \\
+Punto crítico $\gamma = 1$ ($(N + 1)^2$, rigidez) & $121$ & $121$ & $0$ \\
+Régimen umbral $\gamma \ge 2$ ($\beta \ge 1, b_k \ge 1$) & $594$ & $594$ & $0$ \\
+\hline
+Total región completa $\alpha, \beta \ge 0$ & $825$ & $825$ & $0$ \\
+\hline
+\end{tabular}
+}
+\tablacaption{Comprobación exhaustiva en aritmética exacta sobre la malla $0 \le \gamma, a_k, b_k \le 10$.}
+\end{center}
+
+\section{Paso 5: Correspondencia formal en Lean 4.36.0 y alcance honesto}
+
+Todos los pasos anteriores están formalizados y certificados en Lean~4.36.0 + Mathlib en compilación en serie (\path{LEAN_NUM_THREADS=1}, \path{-j 1}, \path{LEAN_ACTIVOS: 0}):
+\begin{itemize}
+  \item Extracto puro \path{Teorema43SumaValoracionesPrimosDesiguales.lean} (tomado de \path{FORMAL/EjesMixtos.lean}, líneas 37--39): certifica \path{suma_valoraciones_primos_desiguales} (\path{EXIT_CODE_1 = 0}).
+  \item Objetivo Lake \path{Teorema43SumaValoracionesPrimosDesigualesVerificado.lean}: importa el extracto puro y certifica los cinco motores estructurales más \path{teorema_43_maestro} (\path{EXIT_CODE_2 = 0}).
+\end{itemize}
+
+\begin{center}
+{\footnotesize\setlength{\tabcolsep}{3.5pt}
+\begin{tabular}{|p{6.2cm}|p{2.0cm}|p{6.6cm}|}
+\hline
+Declaración en Lean 4 & Paso & Axiomas reportados por \path{#print axioms} \\
+\hline
+\path{suma_valoraciones_primos_desiguales} & Paso 1 & \path{[propext, Classical.choice, Quot.sound]} \\
+\path{equivalencia_y_parametrizacion_exacta_43} & Paso 1 & \path{[propext, Classical.choice, Quot.sound]} \\
+\path{obstruccion_umbral_y_puente_choque_42_43} & Paso 2 & \path{[propext, Classical.choice, Quot.sound]} \\
+\path{puente_multiplicativo_2adico_43} & Paso 3 & \path{[propext, Classical.choice, Quot.sound]} \\
+\path{acoplamiento_paridad_y_simetria_dual_43} & Paso 4 & \path{[propext, Classical.choice, Quot.sound]} \\
+\path{necesidad_hipotesis_y_testigos_43} & Paso 4 & \path{[propext, Classical.choice, Quot.sound]} \\
+\path{teorema_43_maestro} & Pasos 1--4 & \path{[propext, Classical.choice, Quot.sound]} \\
+\hline
+\end{tabular}
+}
+\tablacaption{Auditoría formal de declaraciones y axiomas del paquete del Teorema~\#43 ($0$ \path{sorry}, $0$ \path{sorryAx}, sin \path{native_decide}).}
+\end{center}
+
+\noindent\textbf{Cierre explícito de alcance.} Quedan certificados incondicionalmente el Teorema~\#43 (\path{suma_valoraciones_primos_desiguales}), su equivalencia exacta, el puente de umbral con el Teorema~\#42, el levantamiento multiplicativo en potencias de~$2$, el acoplamiento de paridad y la necesidad constructiva de ambas hipótesis. El cierre global de Nivel~3 ($N_3$) y del problema $9/9$ estrictamente positivo para $\omega(E) \ge 4$ permanece fuera del alcance de este teorema individual.
+
+\end{document}
